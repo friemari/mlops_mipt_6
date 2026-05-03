@@ -1,0 +1,40 @@
+asyncapi: '2.6.0'
+id: 'urn:ml-video-pipeline'
+info:
+  title: Video Face Blurring Pipeline
+  version: '1.0.0'
+  description: Асинхронный конвейер: cvtColor -> detectMultiScale -> mosaic
+
+servers:
+  redis-local:
+    url: localhost:6379
+    protocol: redis
+
+channels:
+  frame/grayscale:
+    publish:
+      message:
+        payload:
+          type: object
+          properties:
+            frame_id: {type: string}
+            bgr_frame: {type: string, format: binary}
+
+  grayscale/face_detection:
+    subscribe:
+      message:
+        payload:
+          type: object
+          properties:
+            frame_id: {type: string}
+            gray_frame: {type: string, format: binary}
+
+  face_detection/mosaic:
+    publish:
+      message:
+        payload:
+          type: object
+          properties:
+            frame_id: {type: string}
+            faces_coordinates: {type: array}
+            original_frame: {type: string, format: binary}
